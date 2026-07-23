@@ -5,6 +5,8 @@ import {
   createSheetConfig,
   useGoogleSheets
 } from './sheetServices'
+import wframe from './assets/wframe.png'
+import crown from './assets/crown.png'
 import './App.css'
 
 // 모듈 수준에서 서비스 초기화 (환경 변수 누락 시 graceful error)
@@ -137,7 +139,7 @@ function SearchPage({
   return (
     <div className="page page1">
       <div className="container">
-        <div className="card-border" />
+        <img className="card-frame" src={wframe} alt="" />
 
         <p className="ykk">
           <span className="ykk-text">YES, KIDS KINGDOM</span>
@@ -214,11 +216,29 @@ function SearchPage({
 // ===== 결과 페이지 =====
 
 function ResultPage({ result, onBack }) {
+  const [toast, setToast] = useState(false)
+
+  const handleCopyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(result.phone.replace(/\s/g, ''))
+    } catch {
+      const el = document.createElement('textarea')
+      el.value = result.phone.replace(/\s/g, '')
+      document.body.appendChild(el)
+      el.select()
+      document.execCommand('copy')
+      document.body.removeChild(el)
+    }
+    setToast(true)
+    setTimeout(() => setToast(false), 2000)
+  }
+
   return (
     <div className="page page2">
       <div className="result-frame">
 
-        <div className="result-crown">👑</div>
+        <img className="card-frame" src={wframe} alt="" />
+        <img className="result-crown" src={crown} alt="왕관" />
 
         <div className="result-content">
           <div className="result-child">
@@ -233,12 +253,12 @@ function ResultPage({ result, onBack }) {
             {result.partnerName && (
               <div className="result-partner-name">{result.partnerName}</div>
             )}
-            <a
-              href={`tel:${result.phone.replace(/\s/g, '')}`}
-              className="result-phone"
-            >
-              {result.phone}
-            </a>
+            <div style={{ position: 'relative' }}>
+              <button className="result-phone" onClick={handleCopyPhone}>
+                {result.phone}
+              </button>
+              {toast && <div className="toast">복사되었습니다!</div>}
+            </div>
           </div>
         </div>
 
