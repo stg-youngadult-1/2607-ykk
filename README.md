@@ -1,16 +1,78 @@
-# React + Vite
+# 기도짝 전화번호 조회 앱
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+부모님이 아이 이름을 입력하면 해당 아이의 기도짝 전화번호를 확인할 수 있는 페이지입니다.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 스프레드시트 관리
 
-## React Compiler
+### 컬럼 구조
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| A열 | B열 | C열 |
+|---|---|---|
+| 아이 이름 | 기도짝 이름 | 기도짝 전화번호 |
+| 김민준 | 이지수 | 010-1234-5678 |
+| 박서연 | 최수진 | 010-9876-5432 |
 
-## Expanding the ESLint configuration
+- **1행은 헤더**(컬럼 제목)로, 앱에서 자동으로 건너뜁니다.
+- 2행부터 실제 데이터를 입력합니다.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 데이터 입력 방법
+
+1. 구글 스프레드시트를 엽니다.
+2. A열에 아이 이름, B열에 기도짝 이름, C열에 기도짝 전화번호를 입력합니다.
+3. 저장하면 앱이 **60초마다 자동으로 최신 데이터를 가져옵니다.**
+
+### 주의사항
+
+- A열(아이 이름)이 비어 있는 행은 무시됩니다.
+- 아이 이름은 **검색 시 정확히 일치**해야 합니다. (예: "김민준"으로 입력된 경우 "김 민준"으로 검색하면 찾을 수 없습니다.)
+- 전화번호는 하이픈 포함 여부와 관계없이 저장한 그대로 표시됩니다.
+
+---
+
+## 초기 설정
+
+### 1. 환경 변수 설정
+
+프로젝트 루트에 `.env` 파일을 생성합니다 (`.env.example` 참고):
+
+```bash
+cp .env.example .env
+```
+
+`.env` 파일에 아래 값을 채웁니다:
+
+```env
+VITE_SERVICE_ACCOUNT_CREDENTIALS='{ ... Google 서비스 계정 JSON ... }'
+VITE_SPREADSHEET_ID=스프레드시트_ID
+VITE_SHEET_NAME=Sheet1
+```
+
+### 2. Google 서비스 계정 설정
+
+1. [Google Cloud Console](https://console.cloud.google.com/)에서 프로젝트를 선택합니다.
+2. **Google Sheets API**를 활성화합니다.
+3. **서비스 계정**을 생성하고 JSON 키를 다운로드합니다.
+4. 다운로드한 JSON 내용 전체를 `VITE_SERVICE_ACCOUNT_CREDENTIALS` 값으로 입력합니다.
+
+### 3. 스프레드시트 공유
+
+스프레드시트를 열고 서비스 계정 이메일(`client_email` 값)을 **뷰어 이상** 권한으로 공유합니다.
+
+### 4. 스프레드시트 ID 확인
+
+스프레드시트 URL에서 ID를 복사합니다:
+
+```
+https://docs.google.com/spreadsheets/d/[여기가 ID]/edit
+```
+
+---
+
+## 개발 실행
+
+```bash
+npm install
+npm run dev
+```
