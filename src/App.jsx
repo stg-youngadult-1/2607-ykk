@@ -153,7 +153,7 @@ function SearchPage({
         )}
 
         {/* 입력 폼 */}
-        <div className="relative z-[2] w-full mb-[24%]">
+        <div className="w-full mb-[24%]">
           <div className="flex justify-center items-stretch gap-[4%]">
             {/* 라벨 */}
             <span className="flex-none w-[34%] py-[0.5em] px-[0.4em] bg-[rgba(245,247,242,0.78)] rounded-lg flex items-center justify-center font-extrabold text-[#566f4b] whitespace-nowrap text-[clamp(16px,5vw,24px)]">
