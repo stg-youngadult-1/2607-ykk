@@ -217,7 +217,7 @@ function SearchPage({
         </button>
 
         {/* 성경구절 */}
-        <p className="relative z-[2] mt-auto w-full text-center text-[rgba(50,50,50,0.88)] leading-relaxed py-[0.8em] px-[1em] rounded-xl backdrop-blur-sm break-keep overflow-wrap-break-word m-0 text-[clamp(13px,3.8vw,18px)]">
+        <p className="relative z-[2] mt-auto w-full text-center text-[rgba(50,50,50,0.88)] leading-relaxed py-[0.8em] rounded-xl backdrop-blur-sm break-keep overflow-wrap-break-word m-0 text-xs">
           너희도 우리를 위하여 간구함으로 도우라<br />
           이는 우리가 많은 사람의 기도로 얻은 은사로 말미암아<br />
           많은 사람이 우리를 위하여 감사하게 하려 함이라<br />
