@@ -9,7 +9,6 @@ import wframe from './assets/wframe.png'
 import crown from './assets/crown.png'
 import './App.css'
 
-// 모듈 수준에서 서비스 초기화 (환경 변수 누락 시 graceful error)
 let sheetsService = null
 let serviceError = null
 
@@ -30,14 +29,18 @@ try {
 function App() {
   if (!sheetsService) {
     return (
-      <div className="config-error">
-        <h2>⚠️ 설정 오류</h2>
-        <p>Google Sheets 연결을 위한 환경 변수가 필요합니다.</p>
-        <p>프로젝트 루트에 <strong>.env</strong> 파일을 만들고 아래 내용을 채워주세요:</p>
-        <pre>{`VITE_SERVICE_ACCOUNT_CREDENTIALS='{"type":"service_account","project_id":"...","private_key":"...","client_email":"..."}'
+      <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-[#f0ede8] font-[Yanolja] text-center text-[#566F4B]">
+        <h2 className="text-2xl font-extrabold mb-3 text-[#b02a3c]">⚠️ 설정 오류</h2>
+        <p className="mb-2 text-[#444] text-sm">Google Sheets 연결을 위한 환경 변수가 필요합니다.</p>
+        <p className="mb-2 text-[#444] text-sm">프로젝트 루트에 <strong>.env</strong> 파일을 만들고 아래 내용을 채워주세요:</p>
+        <pre className="bg-[rgba(86,111,75,0.08)] border border-[rgba(86,111,75,0.25)] rounded-lg p-4 text-xs text-left max-w-lg w-full break-all whitespace-pre-wrap text-[#444] my-2">
+          {`VITE_SERVICE_ACCOUNT_CREDENTIALS='{"type":"service_account","project_id":"...","private_key":"...","client_email":"..."}'
 VITE_SPREADSHEET_ID=your-spreadsheet-id
-VITE_SHEET_NAME=Sheet1`}</pre>
-        {serviceError && <p style={{ color: '#b02a3c', fontSize: '0.82rem', marginTop: '1rem' }}>오류: {serviceError}</p>}
+VITE_SHEET_NAME=Sheet1`}
+        </pre>
+        {serviceError && (
+          <p className="text-[#b02a3c] text-xs mt-4">오류: {serviceError}</p>
+        )}
       </div>
     )
   }
@@ -48,7 +51,7 @@ VITE_SHEET_NAME=Sheet1`}</pre>
 // ===== 데이터 연동 앱 =====
 
 function MainApp() {
-  const [page, setPage] = useState('search') // 'search' | 'result'
+  const [page, setPage] = useState('search')
   const [inputValue, setInputValue] = useState('')
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -59,7 +62,6 @@ function MainApp() {
     refetchInterval: 60000
   })
 
-  // 시트 데이터 파싱: A열=아이이름, B열=기도짝이름, C열=전화번호
   const childList = useMemo(() => {
     if (!data || data.length < 2) return []
     return data.slice(1)
@@ -71,7 +73,6 @@ function MainApp() {
       .filter(d => d.name)
   }, [data])
 
-  // 입력값 기반 자동완성 목록
   const suggestions = useMemo(() => {
     if (!inputValue.trim() || !showSuggestions) return []
     return childList.filter(d => d.name.includes(inputValue.trim())).slice(0, 5)
@@ -79,15 +80,9 @@ function MainApp() {
 
   const handleSearch = () => {
     const name = inputValue.trim()
-    if (!name) {
-      setError('아이 이름을 입력해주세요')
-      return
-    }
+    if (!name) { setError('아이 이름을 입력해주세요'); return }
     const found = childList.find(d => d.name === name)
-    if (!found) {
-      setError(`"${name}"을(를) 찾을 수 없어요`)
-      return
-    }
+    if (!found) { setError(`"${name}"을(를) 찾을 수 없어요`); return }
     setError('')
     setResult(found)
     setPage('result')
@@ -115,10 +110,7 @@ function MainApp() {
       setError={setError}
       loading={loading}
       onSearch={handleSearch}
-      onSelectSuggestion={(name) => {
-        setInputValue(name)
-        setShowSuggestions(false)
-      }}
+      onSelectSuggestion={(name) => { setInputValue(name); setShowSuggestions(false) }}
     />
   )
 }
@@ -128,59 +120,75 @@ function MainApp() {
 function SearchPage({
   inputValue, setInputValue,
   suggestions, showSuggestions, setShowSuggestions,
-  error, setError,
-  loading,
+  error, setError, loading,
   onSearch, onSelectSuggestion
 }) {
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') onSearch()
-  }
-
   return (
-    <div className="page page1">
-      <div className="container">
-        <img className="card-frame" src={wframe} alt="" />
+    <div className="min-h-screen flex justify-center items-start bg-[#cad6c3] overflow-y-auto">
+      {/* 카드 */}
+      <div className="relative w-[min(100vw,480px)] min-h-screen flex flex-col items-center box-border px-[13%] pt-[12%] pb-[16%]">
 
-        <p className="ykk">
-          <span className="ykk-text">YES, KIDS KINGDOM</span>
+        {/* 프레임 */}
+        <img src={wframe} alt="" className="absolute inset-0 w-full h-full object-fill pointer-events-none z-[1]" />
+
+        {/* YKK 브랜딩 */}
+        <p className="relative z-[2] flex items-center gap-2 whitespace-nowrap text-[rgb(86,111,75)] [text-shadow:0_2px_4px_rgba(0,0,0,0.12)] mb-[6%] m-0">
+          <span className="text-[clamp(13px,4vw,18px)]">👑</span>
+          <span className="font-[YKKFont] text-[clamp(18px,5vw,22px)] tracking-[0.14em]">YES, KIDS KINGDOM</span>
+          <span className="text-[clamp(13px,4vw,18px)]">✨</span>
         </p>
 
-        <h1 className="title">
+        {/* 제목 */}
+        <h1 className="relative z-[2] text-center text-[#566F4B] font-extrabold leading-[1.3] w-full mb-[8%] m-0 text-[clamp(40px,13vw,60px)]">
           우리 아이의<br />
-          <span className="highlight">기도짝</span><br />
+          <span className="text-[#E79A6D]">기도짝</span><br />
           전화번호는?
         </h1>
 
+        {/* 로딩 */}
         {loading && (
-          <p className="loading-indicator">데이터 불러오는 중…</p>
+          <p className="relative z-[2] font-bold text-[rgba(86,111,75,0.7)] mb-[4%] whitespace-nowrap text-[clamp(12px,3vw,14px)]">
+            데이터 불러오는 중…
+          </p>
         )}
 
-        <div className="form">
-          <div className="row">
-            <span className="row-label">아이 이름</span>
-            <div className="input-wrap">
+        {/* 입력 폼 */}
+        <div className="relative z-[2] w-full mb-[6%]">
+          <div className="flex justify-center items-stretch gap-[4%]">
+            {/* 라벨 */}
+            <span className="flex-none w-[34%] py-[0.5em] px-[0.4em] bg-[rgba(245,247,242,0.78)] rounded-lg flex items-center justify-center font-extrabold text-[#566f4b] whitespace-nowrap text-[clamp(18px,5.5vw,28px)]">
+              아이 이름
+            </span>
+
+            {/* 인풋 래퍼 */}
+            <div className="relative flex-1">
               <input
                 type="text"
                 value={inputValue}
-                onChange={e => {
-                  setInputValue(e.target.value)
-                  setShowSuggestions(true)
-                  setError('')
-                }}
+                onChange={e => { setInputValue(e.target.value); setShowSuggestions(true); setError('') }}
                 onFocus={() => setShowSuggestions(true)}
                 onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                onKeyDown={handleKeyDown}
+                onKeyDown={e => e.key === 'Enter' && onSearch()}
                 placeholder="이름 입력"
                 autoComplete="off"
-                className={error ? 'input-error' : ''}
+                className={[
+                  'w-full h-full min-h-[2.5em]',
+                  'bg-[rgba(255,255,255,0.68)] rounded-lg',
+                  'border-2 font-[Yanolja] font-bold text-center text-[#566f4b] outline-none p-0',
+                  'transition-colors text-[clamp(16px,5vw,24px)]',
+                  'focus:border-[#566f4b] focus:bg-[rgba(255,255,255,0.85)]',
+                  'placeholder:text-[rgba(86,111,75,0.55)] placeholder:font-normal',
+                  error ? 'border-[#b02a3c] input-error' : 'border-[#9caf88]'
+                ].join(' ')}
               />
 
+              {/* 자동완성 */}
               {showSuggestions && suggestions.length > 0 && (
-                <div className="suggestions">
+                <div className="absolute top-[calc(100%+4px)] left-0 w-full max-h-[200px] overflow-y-auto bg-[rgba(255,255,255,0.97)] border border-[#9caf88] rounded-lg z-[30] shadow-md">
                   {suggestions.map((s, i) => (
                     <div
                       key={i}
-                      className="suggestion-item"
+                      className="py-[0.7em] px-[0.8em] cursor-pointer text-center text-[#566f4b] font-bold hover:bg-[#eef3e9] transition-colors text-[clamp(14px,4vw,18px)]"
                       onMouseDown={() => onSelectSuggestion(s.name)}
                     >
                       {s.name}
@@ -189,24 +197,33 @@ function SearchPage({
                 </div>
               )}
 
-              {error && <p className="error-text">{error}</p>}
+              {/* 에러 */}
+              {error && (
+                <p className="absolute top-[calc(100%+5px)] left-1/2 -translate-x-1/2 w-max max-w-[240%] font-bold text-[#b02a3c] text-center leading-[1.3] m-0 whitespace-nowrap text-[clamp(12px,3vw,15px)]">
+                  {error}
+                </p>
+              )}
             </div>
           </div>
         </div>
 
+        {/* GO 버튼 */}
         <button
-          className="go-btn"
           onClick={onSearch}
           disabled={loading}
+          className="relative z-[2] cursor-pointer bg-[#566F4B] text-white border-none rounded-full font-[Yanolja] font-extrabold px-[2em] py-[0.5em] tracking-widest shadow-lg transition-opacity whitespace-nowrap mb-[6%] text-[clamp(20px,6vw,32px)] hover:opacity-90 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? '로딩 중…' : 'GO →'}
         </button>
 
-        <p className="bottom-text">
+        {/* 성경구절 */}
+        <p className="relative z-[2] mt-auto w-full text-center text-[rgba(50,50,50,0.88)] leading-relaxed py-[0.8em] px-[1em] rounded-xl backdrop-blur-sm break-keep overflow-wrap-break-word m-0 text-[clamp(13px,3.8vw,18px)]">
           너희도 우리를 위하여 간구함으로 도우라<br />
           이는 우리가 많은 사람의 기도로 얻은 은사로 말미암아<br />
           많은 사람이 우리를 위하여 감사하게 하려 함이라<br />
-          <span className="verse">고린도후서 1장 11절</span>
+          <span className="block mt-[0.5em] font-extrabold text-[#566f4b] text-[clamp(12px,3.5vw,16px)]">
+            고린도후서 1장 11절
+          </span>
         </p>
       </div>
     </div>
@@ -234,39 +251,76 @@ function ResultPage({ result, onBack }) {
   }
 
   return (
-    <div className="page page2">
-      <div className="result-frame">
+    <div className="min-h-screen flex justify-center items-start bg-[#cad6c3] overflow-y-auto">
+      {/* 카드 */}
+      <div className="relative w-[min(100vw,480px)] min-h-screen flex flex-col items-center box-border px-[13%] pt-[12%] pb-[10%] bg-[#cad6c3]">
 
-        <img className="card-frame" src={wframe} alt="" />
-        <img className="result-crown" src={crown} alt="왕관" />
+        {/* 프레임 */}
+        <img src={wframe} alt="" className="absolute inset-0 w-full h-full object-fill pointer-events-none z-[1]" />
 
-        <div className="result-content">
-          <div className="result-child">
-            <p className="result-label">아이 이름</p>
-            <div className="result-name">{result.name}</div>
+        {/* 왕관 */}
+        <img
+          src={crown}
+          alt="왕관"
+          className="relative z-[2] pointer-events-none mb-[6%] w-[clamp(60px,20vw,120px)]"
+        />
+
+        {/* 결과 콘텐츠 */}
+        <div className="relative z-[2] w-full text-center flex-1 flex flex-col justify-center">
+
+          {/* 아이 이름 */}
+          <div className="mb-[1.2em]">
+            <p className="text-[rgba(86,111,75,0.65)] font-bold tracking-[0.08em] m-0 mb-[0.4em] text-[clamp(14px,3.5vw,20px)]">
+              아이 이름
+            </p>
+            <div className="font-[Katuri] text-[#566F4B] leading-[1.1] [text-shadow:0_2px_10px_rgba(86,111,75,0.18)] text-[clamp(48px,14vw,76px)]">
+              {result.name}
+            </div>
           </div>
 
-          <div className="result-divider" />
+          {/* 구분선 */}
+          <div className="w-[55%] h-[2px] bg-gradient-to-r from-transparent via-[rgba(156,175,136,0.8)] to-transparent mx-auto mb-[1.2em]" />
 
+          {/* 기도짝 */}
           <div>
-            <p className="result-label">기도짝 연락처</p>
+            <p className="text-[rgba(86,111,75,0.65)] font-bold tracking-[0.08em] m-0 mb-[0.4em] text-[clamp(14px,3.5vw,20px)]">
+              기도짝 연락처
+            </p>
             {result.partnerName && (
-              <div className="result-partner-name">{result.partnerName}</div>
+              <div className="font-[Katuri] text-[#566F4B] mb-[0.6em] text-[clamp(36px,10vw,56px)]">
+                {result.partnerName}
+              </div>
             )}
-            <div style={{ position: 'relative' }}>
-              <button className="result-phone" onClick={handleCopyPhone}>
+            <div className="relative">
+              <button
+                onClick={handleCopyPhone}
+                className="block w-full font-[Katuri] text-[#566F4B] font-extrabold bg-[rgba(86,111,75,0.1)] border-2 border-[rgba(86,111,75,0.28)] rounded-xl px-[0.6em] py-[0.4em] tracking-[0.05em] cursor-pointer transition-all shadow-sm hover:bg-[rgba(86,111,75,0.18)] hover:scale-[1.02] text-[clamp(28px,9vw,52px)]"
+              >
                 {result.phone}
               </button>
-              {toast && <div className="toast">복사되었습니다!</div>}
+              {toast && (
+                <div className="toast absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 bg-[rgba(50,50,50,0.88)] text-white font-bold px-[1.2em] py-[0.4em] rounded-full whitespace-nowrap pointer-events-none text-[clamp(13px,3.5vw,16px)]">
+                  복사되었습니다!
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="result-actions">
-          <button className="retry" onClick={onBack}>← 다시 조회하기</button>
+        {/* 다시 조회하기 */}
+        <div className="relative z-[2] mt-[6%]">
+          <button
+            onClick={onBack}
+            className="font-[Yanolja] font-bold border-2 border-[#9caf88] rounded-full px-[1.5em] py-[0.5em] bg-[rgba(255,255,255,0.72)] text-[#566f4b] cursor-pointer whitespace-nowrap transition-colors hover:bg-[rgba(255,255,255,0.9)] text-[clamp(18px,5vw,26px)]"
+          >
+            ← 다시 조회하기
+          </button>
         </div>
 
-        <p className="ykk-result">👑 YES, KIDS KINGDOM ✨</p>
+        {/* YKK 브랜딩 */}
+        <p className="relative z-[2] mt-[4%] w-full font-[YKKFont] text-[#566F4B] tracking-[0.14em] whitespace-nowrap text-center opacity-70 m-0 text-[clamp(16px,4.5vw,22px)]">
+          👑 YES, KIDS KINGDOM ✨
+        </p>
 
       </div>
     </div>
