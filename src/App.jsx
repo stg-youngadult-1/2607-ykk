@@ -126,7 +126,7 @@ function SearchPage({
   return (
     <div className="min-h-screen flex justify-center items-start bg-[#cad6c3] overflow-y-auto">
       {/* 카드 */}
-      <div className="relative w-[min(100vw,480px)] min-h-screen flex flex-col items-center box-border px-[13%] pt-[12%] pb-[16%]">
+      <div className="relative w-[min(100vw,480px)] min-h-screen flex flex-col items-center box-border px-[13%] py-[20%]">
 
         {/* 프레임 */}
         <img src={wframe} alt="" className="absolute inset-0 w-full h-full object-fill pointer-events-none z-[1]" />
@@ -153,10 +153,10 @@ function SearchPage({
         )}
 
         {/* 입력 폼 */}
-        <div className="relative z-[2] w-full mb-[6%]">
+        <div className="relative z-[2] w-full mb-[24%]">
           <div className="flex justify-center items-stretch gap-[4%]">
             {/* 라벨 */}
-            <span className="flex-none w-[34%] py-[0.5em] px-[0.4em] bg-[rgba(245,247,242,0.78)] rounded-lg flex items-center justify-center font-extrabold text-[#566f4b] whitespace-nowrap text-[clamp(18px,5.5vw,28px)]">
+            <span className="flex-none w-[34%] py-[0.5em] px-[0.4em] bg-[rgba(245,247,242,0.78)] rounded-lg flex items-center justify-center font-extrabold text-[#566f4b] whitespace-nowrap text-[clamp(16px,5vw,24px)]">
               아이 이름
             </span>
 
@@ -253,7 +253,7 @@ function ResultPage({ result, onBack }) {
   return (
     <div className="min-h-screen flex justify-center items-start bg-[#cad6c3] overflow-y-auto">
       {/* 카드 */}
-      <div className="relative w-[min(100vw,480px)] min-h-screen flex flex-col items-center box-border px-[13%] pt-[12%] pb-[10%] bg-[#cad6c3]">
+      <div className="relative w-[min(100vw,480px)] min-h-screen flex flex-col items-center box-border px-[13%] py-[20%] bg-[#cad6c3]">
 
         {/* 프레임 */}
         <img src={wframe} alt="" className="absolute inset-0 w-full h-full object-fill pointer-events-none z-[1]" />
@@ -294,7 +294,7 @@ function ResultPage({ result, onBack }) {
             <div className="relative">
               <button
                 onClick={handleCopyPhone}
-                className="block w-full font-[Katuri] text-[#566F4B] font-extrabold bg-[rgba(86,111,75,0.1)] border-2 border-[rgba(86,111,75,0.28)] rounded-xl px-[0.6em] py-[0.4em] tracking-[0.05em] cursor-pointer transition-all shadow-sm hover:bg-[rgba(86,111,75,0.18)] hover:scale-[1.02] text-[clamp(28px,9vw,52px)]"
+                className="block w-full font-[Katuri] text-[#566F4B] font-extrabold bg-[rgba(86,111,75,0.1)] border-2 border-[rgba(86,111,75,0.28)] rounded-xl px-[0.6em] py-[0.4em] tracking-[0.05em] cursor-pointer transition-all shadow-sm hover:bg-[rgba(86,111,75,0.18)] hover:scale-[1.02] text-2xl"
               >
                 {result.phone}
               </button>
